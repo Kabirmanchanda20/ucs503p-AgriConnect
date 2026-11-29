@@ -33,3 +33,6 @@ code/AgriConnect/backend/src/generated/prisma/
 # Stale root copies after move to code/AgriConnect/ (OneDrive may recreate them)
 /backend/
 /frontend/
+temp_chrome_profile/
+report_previews/
+
