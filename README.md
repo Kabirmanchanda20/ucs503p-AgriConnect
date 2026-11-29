@@ -46,7 +46,7 @@
 
 | | |
 |---|---|
-| **Team** | **Kabir Manchanda (1024030415)** — Senior Technical, Backend & DevOps Lead (**70% Weightage**)<br/>**Manbhav Kumar Terry (1024030427)** — Frontend UI/UX & Quality Lead (**30% Weightage**) |
+| **Team** | **Kabir Manchanda (1024030415)** — Senior Technical, Backend & DevOps Lead <br/>**Manbhav Kumar Terry (1024030427)** — Frontend UI/UX & Quality Lead  |
 | **Course** | UCS503P — Software Engineering Lab · Evaluated by Mr. Hardik |
 | **App code** | `code/AgriConnect/` |
 | **Final Report** | [`project-report-final/AgriConnect_UCS503_Project_Report.pdf`](project-report-final/AgriConnect_UCS503_Project_Report.pdf) |
