@@ -4,7 +4,7 @@ UCS503 Software Engineering Lab End-Semester Project Report for **AgriConnect �
 
 **Institution:** Thapar Institute of Engineering & Technology (TIET), Patiala  
 **Department:** Computer Science and Engineering Department  
-**Course:** UCS503 – Software Engineering Lab (BE Second Year, Computer Engineering)  
+**Course:** UCS503 – Software Engineering Lab (BE Third Year, Computer Engineering)  
 **Evaluation:** End-Semester Evaluation (November 2026)  
 **Evaluator:** Mr. Hardik  
 
