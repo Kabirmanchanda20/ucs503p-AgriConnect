@@ -6,18 +6,30 @@
 | **Roll No.** | 1024030427 |
 | **Teammate** | Kabir Manchanda (1024030415) |
 | **Project** | AgriConnect |
-| **Milestone** | Vercel Edge Deployment, Visual Crop Photo Verification UI, Fast WebRTC Ringtone Architecture, Controlled Form Persistence & 13-Locale i18n Parity |
-| **Period** | Mon 23 Nov → Sat 28 Nov 2026 |
-| **Hours** | ~26 |
+| **Contribution Weightage** | **30%** (Frontend UI/UX & Quality Lead) |
+| **Milestone** | Vercel Edge Deployment, Visual Crop Photo Verification UI, Farmer Listing Deletion Controls, Mandi Price History Overhaul & UCS503 Report Peer Audit |
+| **Period** | Mon 23 Nov → Sun 29 Nov 2026 |
+| **Hours** | ~34 |
 
 ---
 
 ## 1. Work Completed (Week 10)
 
-During Week 10, my teammate Kabir and I accomplished the full production deployment, live cloud launch, and advanced real-time user experience upgrades for AgriConnect. While Kabir took on the senior technical and DevOps architecture covering backend containerization, Render deployment triage, Supabase IPv4 networking, multimodal crop verification backend logic, and WebRTC call gateway enhancements, I focused on frontend edge deployment, Next.js standalone optimization, font compilation pipeline refactoring, visual crop verification UI, centralized ringtone management, controlled form persistence, frame-1 session hydration, and responsive e-commerce checkout workflows.
+During Week 10, my teammate Kabir and I accomplished the full production deployment, live cloud launch, and advanced real-time user experience upgrades for AgriConnect. While Kabir took on the senior technical and DevOps architecture (**70% weightage**) covering backend containerization, Render deployment triage, Supabase IPv4 networking, multimodal crop verification backend logic, listing deletion services, and WebRTC call gateway enhancements, I focused on frontend edge deployment (**30% weightage**), Next.js standalone optimization, font compilation pipeline refactoring, visual crop verification UI, centralized ringtone management, farmer listing deletion controls, mandi price history visualization overhaul, frame-1 session hydration, and responsive e-commerce checkout workflows.
 
 My primary focus areas and contributions were:
 
+- **Farmer Listing Deletion Controls & Status Tab Filtering (`ConfirmDeleteModal.tsx`, `farmer/listings/page.tsx`):**
+  - Designed and implemented the `ConfirmDeleteModal` component with accessible confirmation prompts, destructive action styling, loading spinners, and toast notifications.
+  - Bound deletion controls across the Farmer Dashboard (`/farmer/dashboard`), My Listings portal (`/farmer/listings`), the Edit Listing screen, and the public listing detail view (`/listings/[id]`) with farmer ownership validation.
+  - Implemented inventory status tab filtering (`Active`, `Sold Out`, `Deleted`) on the farmer listing management page, enabling farmers to review active stock, exhausted crops, and past removed listings.
+- **Mandi 90-Day Price History Bar Chart Overhaul (`MandiPriceChart.tsx`):**
+  - Overhauled the 90-day wholesale APMC price history bar chart based on peer audit feedback requesting clearer data legibility.
+  - Integrated dynamic Y-axis bounds calculated from dataset min/max values with generous padding, horizontal reference grid lines, direct bar price tags (₹/kg), and 90-day trend summary stat cards (`Latest avg`, `90-day range`, `90-day trend`).
+  - Formatted arrival dates using 13-locale date formatters (`Intl.DateTimeFormat`) ensuring seamless internationalization across all Indian regional languages.
+- **UCS503 Software Engineering Final Project Report Peer Audit Remediation:**
+  - Audited and remediated peer-identified usability issues for inclusion in the UCS503 End-Semester Project Report: input retention on failed validation, crop photo accuracy in demo seed listings, price history legibility, and automated delisting of depleted stock.
+  - Captured updated high-resolution frontend screenshots for report figures 4.3–4.7 showcasing the live marketplace, price portal, and B2B bidding negotiation desk.
 - **Frontend Visual Crop Photo Verification UX & 13-Locale i18n (`listing-form.tsx`):**
   - Designed and implemented the client-side user experience for AI crop photo verification in the farmer listing portal.
   - Added interactive produce photo chips displaying file names with individual removal buttons (`✕`), allowing farmers to review and discard accidental file selections before submission.
@@ -204,6 +216,38 @@ export function ListingForm({ initialValues, isEdit = false }: ListingFormProps)
 }
 ```
 
+### D. Confirm Delete Modal for Farmer Listing Removal (`ConfirmDeleteModal.tsx`)
+Provides accessible confirmation dialogue, destructive styling, and feedback for listing deletion:
+
+```tsx
+export function ConfirmDeleteModal({
+  isOpen,
+  title,
+  message,
+  onConfirm,
+  onCancel,
+  loading = false,
+}: ConfirmDeleteModalProps) {
+  if (!isOpen) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
+      <div className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl border border-gray-100">
+        <h3 className="text-lg font-bold text-gray-900">{title}</h3>
+        <p className="mt-2 text-sm text-gray-600">{message}</p>
+        <div className="mt-6 flex justify-end gap-3">
+          <button onClick={onCancel} disabled={loading} className="rounded-lg border px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50">
+            Cancel
+          </button>
+          <button onClick={onConfirm} disabled={loading} className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700">
+            {loading ? 'Deleting...' : 'Delete Listing'}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+```
+
 ---
 
 ## 4. Key Learnings & Engineering Reflections
@@ -217,4 +261,4 @@ export function ListingForm({ initialValues, isEdit = false }: ListingFormProps)
 ## 5. Next Steps for Project Defense & Evaluation
 
 1. Prepare presentation walk-throughs covering user registration, multilingual switching, marketplace search, B2B price negotiations, P2P voice calling, and payment settlement on the live production URL.
-2. Conduct final rehearsed demonstrations for the course evaluation committee and Mr. Hardik.
+2. Successfully delivered the 21-page UCS503 End-Semester Project Report under `project-report-final/`. Conduct final rehearsed demonstrations for the course evaluation committee and Mr. Hardik.

@@ -246,7 +246,7 @@ ucs503p-AgriConnect/
 ├── docs/                      # Contracts, guides, weekly progress, decks
 ├── journals/                  # Per-student weekly journals
 ├── project-proposal/          # PDF + LaTeX (Submitted to Mr. Hardik)
-├── project-report-final/      # Placeholder
+├── project-report-final/      # UCS503 End-Sem Final Report (PDF + Word + B&W Diagrams)
 ├── project-report-prototype-stage/
 ├── reports/                   # Course report stubs
 ├── assets/                    # TIET / mkdocs assets

@@ -8,17 +8,36 @@
 | **Project** | AgriConnect |
 | **Contribution Weightage** | **70%** (Senior Technical, Backend & DevOps Lead) |
 | **Milestone** | Multi-Stage Dockerization, Cloud Deployment (Render + Supabase), WebRTC Voice Optimization, AI Visual Crop Photo Verification & Live Broadcast Engine |
-| **Period** | Mon 23 Nov → Sat 28 Nov 2026 |
-| **Hours** | ~38 |
+| **Period** | Mon 23 Nov → Sun 29 Nov 2026 |
+| **Hours** | ~45 |
 
 ---
 
 ## 1. Work Completed (Week 10)
 
-During Week 10, as Senior Technical & DevOps Lead (**maintaining 70% engineering weightage**), I spearheaded the production containerization, cloud PaaS deployment, network troubleshooting, AI-powered produce photo verification, and real-time distributed communication architecture of AgriConnect. Following our quality assurance audit in Weeks 8–9, this week transitioned AgriConnect into a 100% operational, high-availability public production system deployed across Render, Vercel, and Supabase, followed by comprehensive engineering overhauls to our WebRTC signaling gateway, multimodal visual crop verification, and verified marketplace seed data.
+During Week 10, as Senior Technical & DevOps Lead (**maintaining 70% engineering weightage**), I spearheaded the production containerization, cloud PaaS deployment, network troubleshooting, AI-powered produce photo verification, real-time distributed communication architecture, farmer inventory lifecycle management, and the compilation of the UCS503 End-Semester Project Report for AgriConnect. Following our quality assurance audit in Weeks 8–9, this week transitioned AgriConnect into a 100% operational, high-availability public production system deployed across Render, Vercel, and Supabase, followed by comprehensive engineering overhauls to our WebRTC signaling gateway, multimodal visual crop verification, automated delisting of depleted stock, and submission delivery of the official academic report under `project-report-final/`.
 
 My primary focus areas and contributions were:
 
+- **Farmer Listing Deletion Controls & Automatic Zero-Quantity Delisting:**
+  - Implemented the secure listing deletion endpoint (`DELETE /api/v1/listings/:id` in `listings.controller.ts` and `listings.service.ts`).
+  - Enforced strict role-based access control and farmer ownership validation (`ensureFarmerOwnsListing`), ensuring only the listing author can delete their produce.
+  - Implemented soft deletion with audit timestamps (`deletedAt: new Date()`) and status transitions to preserve referential integrity with past orders.
+  - Hardened the public marketplace discovery queries (`findActiveListings`): enforced `quantityAvailable: { gt: 0 }` and `status: 'ACTIVE'`, guaranteeing that when a farmer sells out or listing quantity reaches zero, the item is automatically delisted from public search so buyers cannot place invalid orders.
+  - Integrated real-time WebSocket broadcast (`marketplace:listing:change`) on deletion to immediately remove deleted cards from connected buyers' screens without page refreshes.
+- **UCS503 Software Engineering End-Semester Final Project Report Delivery:**
+  - Led the authoring and compilation of the comprehensive 21-page UCS503 End-Semester Project Report for Thapar Institute of Engineering & Technology (evaluated by Mr. Hardik), adhering strictly to the official university syllabus template and visual design standards.
+  - Developed `generate_report_diagrams.py` using Matplotlib to programmatically produce all 12 formal UML & DFD diagrams in academic White & Black styling:
+    - Figure 2.1: Unified UML Use Case Diagram (12 application use cases across Farmer, Buyer, Admin, Gemini AI, and APMC).
+    - Figure 2.2: Activity Diagram across 4 Architectural Swimlanes (Farmer, Next.js, Express, Supabase).
+    - Figures 2.3–2.5: DFD Level 0 (Context), DFD Level 1 (5 core processes), DFD Level 2 (Listing Verification Sub-Process).
+    - Figure 3.1: Complete UML Class Diagram with domain, controller, and service classes, attributes, methods, and multiplicities.
+    - Figures 3.2–3.3: Two Sequence Diagrams (Case 1: Produce Listing & Vision Verification; Case 2: Buyer B2B Negotiation & Order Conversion).
+    - Figures 3.4–3.5: Two Collaboration Diagrams (Dynamic Listing & B2B Bidding Desk).
+    - Figure 3.6: UML State Chart Diagrams for Produce Listing & B2B Order lifecycles.
+    - Figure 4.1: Layered Component Architecture & Physical Deployment Topology.
+  - Authored `build_agriconnect_report.py` compiling 21 pages of IEEE 830-style SRS (16 functional requirements table, measurable NFRs), 6 agile user stories, 8 test cases, and peer defect remediation log.
+  - Built headless Word COM exporter (`export_pdf.py`) and organized all report artifacts, diagrams, and documentation inside `project-report-final/`.
 - **AI Visual Crop Photo Verification Engine with Gemini Vision:**
   - Designed and implemented the multimodal image inspection engine ([`crop-photo-verifier.ts`](file:///c:/Users/Lenovo/OneDrive/Desktop/ucs503p-AgriConnect/code/AgriConnect/backend/src/modules/listings/crop-photo-verifier.ts)) utilizing Google Gemini Vision (`gemini-3.6-flash`).
   - Directly inspects uploaded image binary buffers in memory before committing records or saving assets to Supabase Storage.
@@ -215,6 +234,49 @@ Respond strictly with valid JSON:
 }
 ```
 
+### C. Farmer Listing Deletion & Automatic Zero-Quantity Delisting (`src/modules/listings/listings.service.ts`)
+Enforces owner verification, soft-deletion timestamps, and automatic exclusion of depleted inventory:
+
+```typescript
+// DELETE /api/v1/listings/:id
+export async function deleteListing(id: string, userId: string): Promise<void> {
+  const listing = await prisma.listing.findUnique({ where: { id } });
+  if (!listing) throw new NotFoundError('Listing not found');
+  if (listing.farmerId !== userId) {
+    throw new ForbiddenError('You can only delete your own listings');
+  }
+
+  // Soft-delete listing to preserve referential integrity with historic orders
+  await prisma.listing.update({
+    where: { id },
+    data: {
+      status: 'CANCELLED',
+      deletedAt: new Date(),
+    },
+  });
+
+  // Broadcast real-time deletion event to active marketplace buyers
+  emitMarketplaceChange({
+    action: 'deleted',
+    listingId: id,
+    farmerId: userId,
+  });
+}
+
+// Marketplace discovery query automatically excludes depleted and deleted stock
+export async function getMarketplaceListings(filters: MarketplaceFilter) {
+  return prisma.listing.findMany({
+    where: {
+      status: 'ACTIVE',
+      quantityAvailable: { gt: 0 }, // Automatically delists items when stock reaches zero
+      deletedAt: null,
+      ...filters,
+    },
+    // ...
+  });
+}
+```
+
 ---
 
 ## 4. Key Learnings & Engineering Reflections
@@ -229,4 +291,4 @@ Respond strictly with valid JSON:
 ## 5. Next Steps for Project Defense & Evaluation
 
 1. Deliver live capstone demonstration to course instructor Mr. Hardik showcasing real-time trade, B2B bidding negotiations, P2P voice calling, and Grounded Kisan advisory on the live Vercel/Render URLs.
-2. Finalize capstone project report and presentation slides with production architecture diagrams and empirical QA test matrices.
+2. Successfully completed and delivered the 21-page UCS503 End-Semester Project Report (PDF + DOCX + 12 monochrome UML/DFD diagrams) under `project-report-final/`. Prepare final presentation slides and code walkthrough for project viva defense.
