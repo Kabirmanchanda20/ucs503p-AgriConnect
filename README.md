@@ -33,6 +33,11 @@
 > - **REST API (Render Docker):** [https://ucs503p-agriconnect.onrender.com](https://ucs503p-agriconnect.onrender.com) · [API Status](https://ucs503p-agriconnect.onrender.com/) · [Database Health](https://ucs503p-agriconnect.onrender.com/ready)  
 > - **Database & Storage (Supabase):** PostgreSQL 17 + S3 Listings Bucket  
 >  
+> 📑 **UCS503 End-Semester Project Report:**  
+> - **Submission-Ready Report (PDF):** [`project-report-final/AgriConnect_UCS503_Project_Report.pdf`](project-report-final/AgriConnect_UCS503_Project_Report.pdf) *(21 pages · IEEE 830 SRS · 12 monochrome UML/DFD diagrams · formal Thapar format)*  
+> - **Editable Word Source (DOCX):** [`project-report-final/AgriConnect_UCS503_Project_Report.docx`](project-report-final/AgriConnect_UCS503_Project_Report.docx)  
+> - **Report Directory & Rebuild Scripts:** [`project-report-final/`](project-report-final/)  
+>  
 > 🔑 **Instant Demo Credentials:**  
 > - **Farmer (Kabir):** `kabir.manchanda@demo.agriconnect.local` / `Demo@AgriConnect1`  
 > - **Buyer (Aman):** `aman.singh@demo.agriconnect.local` / `Demo@AgriConnect1`  
@@ -41,9 +46,11 @@
 
 | | |
 |---|---|
-| **Team** | **Kabir Manchanda (1024030415)** — Senior Technical & DevOps Lead (70% Weightage)<br/>**Manbhav Kumar Terry (1024030427)** — Frontend & UI Integration Lead |
-| **Course** | UCS503P · Submitted to Mr. Hardik |
+| **Team** | **Kabir Manchanda (1024030415)** — Senior Technical, Backend & DevOps Lead (**70% Weightage**)<br/>**Manbhav Kumar Terry (1024030427)** — Frontend UI/UX & Quality Lead (**30% Weightage**) |
+| **Course** | UCS503P — Software Engineering Lab · Evaluated by Mr. Hardik |
 | **App code** | `code/AgriConnect/` |
+| **Final Report** | [`project-report-final/AgriConnect_UCS503_Project_Report.pdf`](project-report-final/AgriConnect_UCS503_Project_Report.pdf) |
+| **Weekly Journals** | [Kabir Manchanda (Week 1–10)](journals/1024030415-Kabir%20Manchanda/) · [Manbhav Kumar Terry (Week 1–10)](journals/1024030427-Manbhav%20Kumar%20Terry/) |
 
 ---
 
@@ -82,6 +89,8 @@
 
 ### 1. 🌾 Direct farm-to-buyer marketplace
 - **Produce listings with photos:** farmers publish crop, quantity, expected price, and location; buyers filter by crop and state.
+- **Farmer Listing Deletion & Status Tabs:** farmers can remove published listings with a confirmation modal (`ConfirmDeleteModal`); inventory desks feature status tab filtering (`Active`, `Sold Out`, `Deleted`).
+- **Automatic Zero-Quantity Delisting:** backend marketplace discovery automatically excludes depleted inventory (`quantityAvailable: { gt: 0 }`), ensuring buyers only see available produce.
 - **AI Visual Crop Photo Verification (Gemini Vision):** multimodal inspection engine checks uploaded produce images in memory before saving to Supabase Storage. Strictly blocks cross-crop mismatches (e.g. uploading a wheat photo for dragon fruit) and non-agricultural spam with `400 PHOTO_CROP_MISMATCH`.
 - **Form Input Retention:** controlled React form state preserves 100% of entered fields when validation errors occur, preventing accidental field wiping.
 - **Inventory-safe orders:** quantity decrements in a database transaction so two buyers cannot oversell the same lot.
@@ -90,6 +99,7 @@
 
 ### 2. 📈 Live mandi price intelligence
 - **Agmarknet / data.gov.in feed:** farmers see wholesale benchmarks on `/market-prices` before they accept a weak farm-gate offer.
+- **Dynamic 90-Day Price History Chart:** interactive bar chart with dynamic Y-axis scaling, reference gridlines, direct bar price tags (₹/kg), 90-day trend summary stat cards (`Latest avg`, `90-day range`, `90-day trend`), and 13-locale date formatting.
 - **Buyer produce alerts:** standing crop/state alerts notify when a matching listing goes live.
 - **Price transparency first:** the primary success metric of the project — close the gap between listed price and live mandi price.
 
@@ -244,9 +254,17 @@ ucs503p-AgriConnect/
 │   ├── docker-compose.yml
 │   └── scripts/
 ├── docs/                      # Contracts, guides, weekly progress, decks
-├── journals/                  # Per-student weekly journals
+├── journals/                  # Per-student weekly progress journals (Weeks 1–10)
+│   ├── 1024030415-Kabir Manchanda/      # Weeks 1–10 (70% weightage lead)
+│   └── 1024030427-Manbhav Kumar Terry/  # Weeks 1–10 (30% weightage lead)
 ├── project-proposal/          # PDF + LaTeX (Submitted to Mr. Hardik)
-├── project-report-final/      # UCS503 End-Sem Final Report (PDF + Word + B&W Diagrams)
+├── project-report-final/      # UCS503 End-Sem Final Report
+│   ├── AgriConnect_UCS503_Project_Report.pdf   # 21-page official report (PDF)
+│   ├── AgriConnect_UCS503_Project_Report.docx  # Editable Word source
+│   ├── report_assets/         # 12 monochrome UML/DFD diagram PNGs + UI screens
+│   ├── generate_report_diagrams.py             # Matplotlib diagram generator
+│   ├── build_agriconnect_report.py             # Python-docx report compiler
+│   └── export_pdf.py                           # Headless Word COM PDF exporter
 ├── project-report-prototype-stage/
 ├── reports/                   # Course report stubs
 ├── assets/                    # TIET / mkdocs assets
@@ -348,7 +366,7 @@ Grounded advisory offline eval: `cd code/AgriConnect/backend && npm run eval:gro
 
 AgriConnect has been subjected to a senior-grade, full-platform quality assurance audit covering unit domain logic, AST localization compliance, strict 13-locale layout stability, REST API contracts, cloud database persistence, anti-bypass security filters, peer-to-peer WebRTC calls, B2B price negotiation edge cases, and grounded AI advisory accuracy.
 
-> **Audit Status:** **417 / 417 Checks Passed (100% Pass Rate · 0 Failures)** across all layers.
+> **Audit Status:** **421 / 421 Checks Passed (100% Pass Rate · 0 Failures)** across all layers.
 
 ### Empirical Test Execution Matrix
 
@@ -356,7 +374,7 @@ AgriConnect has been subjected to a senior-grade, full-platform quality assuranc
 |---|---|---|:---:|
 | **Backend Unit & Domain Logic** | `npm test` (`vitest run`) | Order state machine, stock reservation, auth tokens, review scoring, TTS synthesis | **19 files · 183 / 183 passed (100%)** |
 | **AI Visual Crop Photo Verification** | `npx vitest run tests/crop-photo-verification.test.ts` | Gemini Vision multimodal produce match, spam detection, offline fallback | **4 / 4 passed (100%)** |
-| **Frontend Screen & Unit Tests** | `npm test` (`vitest run`) | Role dashboards, order lifecycle, listing cards, auth context, formatting filters | **15 files · 136 / 136 passed (100%)** |
+| **Frontend Screen & Unit Tests** | `npm test` (`vitest run`) | Role dashboards, order lifecycle, listing cards, delete controls, auth context | **17 files · 140 / 140 passed (100%)** |
 | **AST Hardcoded String Scanner** | `tests/no-hardcoded-strings.test.ts` | AST traversal over all TSX components; 0 untranslated Latin text or hardcoded attributes | **0 AST Violations (100% Compliant)** |
 | **13-Locale Translation Parity** | `tests/i18n-parity.test.ts` | Validates identical key hierarchies and placeholder tokens across EN and 12 Indic languages | **50 / 50 passed (100%)** |
 | **Text Expansion & Width Budget** | `tests/i18n-width-budget.test.ts` | Tests long Indic translations against container width budgets to prevent UI wrapping/overflow | **39 / 39 passed (100%)** |
